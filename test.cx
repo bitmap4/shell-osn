@@ -1,0 +1,16 @@
+#include <stdio.h>
+#include "tokens.h"
+
+int main(){
+    char buf[2048] = "   hop  hop";
+    char *ps = buf;
+    char *es = buf + 2048;
+    while (1) {
+        // find the string hop using seek
+        if (peek(&ps, es, "h") && ps[1] == 'o' && ps[2] == 'p') {
+            printf("hop\n");
+            break;
+        }
+    }
+    return 0;
+}
