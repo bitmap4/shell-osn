@@ -39,8 +39,7 @@ left    . -> xxx
 right   . -> yyy
 ```
 ### back
-~~i will change the implementation a bit, so left command is run in the background and the right command is run normally~~
-nvm back only makes stuff behind the & run in bg, and the stuff after the & goes into the buffer of the next command ig? need to check back on this
+i will change the implementation a bit, so left command is run in the background and the right command is run normally
 `xxx & yyy`
 ```
 type    BACK
