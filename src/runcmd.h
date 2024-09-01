@@ -8,6 +8,8 @@
 #include "hop.h"
 #include "log.h"
 #include "reveal.h"
+#include "proclore.h"
+#include "seek.h"
 #include <sys/wait.h>
 #include <stdlib.h>
 // #include <signal.h>

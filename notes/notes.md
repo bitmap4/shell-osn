@@ -1,4 +1,5 @@
 https://www.youtube.com/watch?v=ubt-UjcQUYg
+https://www.youtube.com/watch?v=ZjzMdsTWF0U
 ## how does it work?
 shell will first parse an input and build a tree representation
 `(pgm1 -i arg < myFile | pgm2); pgm3 arg3`

@@ -32,6 +32,12 @@ void runcmd(struct cmd *cmd, int is_main) {
             else if (!strcmp(ecmd->argv[0], "reveal")) {
                 reveal(ecmd->argv);
             }
+            else if (!strcmp(ecmd->argv[0], "proclore")) {
+                proclore(ecmd->argv);
+            }
+            else if (!strcmp(ecmd->argv[0], "seek")) {
+                seek(ecmd->argv);
+            }
             else if (fork1() == 0) {
                 if (ecmd->argv[0] == NULL) exit(0);
                 execvp(ecmd->argv[0], ecmd->argv);
