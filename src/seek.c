@@ -10,9 +10,13 @@ int seekcmd(const char *directory, const char *search_term, int d, int f, int e)
     FTS *file_system = fts_open(paths, FTS_NOCHDIR | FTS_PHYSICAL, NULL);
     if (!file_system) panic("fts_open");
 
-    FTSENT *node, *prev;
+    FTSENT *node;
+    char *e_path = malloc(4096);
+    int e_info;
 
     while ((node = fts_read(file_system))) {
+        if (node->fts_info == FTS_DP) continue;
+
         if (d && node->fts_info != FTS_D) continue;
         if (f && node->fts_info != FTS_F) continue;
 
@@ -28,7 +32,8 @@ int seekcmd(const char *directory, const char *search_term, int d, int f, int e)
         // Compare the search term with the prefix
         if (strncmp(filename, search_term, prefix_len) == 0 && strlen(search_term) == prefix_len) {
             found++;
-            prev = node;
+            strcpy(e_path, node->fts_path);
+            e_info = node->fts_info;
             // replace home:directory with ~:. in cwd:node->fts_path
             char *path = (char *)malloc(2048);
             strcpy(path, node->fts_path);
@@ -44,16 +49,17 @@ int seekcmd(const char *directory, const char *search_term, int d, int f, int e)
 
     if (e && found == 1) {
         // if directory then hop to it, else show contents of the file like cat does
-        if (prev->fts_info == FTS_D) {
-            char *buf = "hop ";
-            strcat(buf, prev->fts_path);
+        if (e_info == FTS_D) {
+            char *buf = malloc(4096);
+            sprintf(buf, "hop %s", e_path);
             runcmd(parsecmd(buf), 1);
         }
         else {
-            FILE *file = fopen(prev->fts_path, "r");
+            FILE *file = fopen(e_path, "r");
             if (!file) panic("fopen");
             char c;
-            while ((c = fgetc(file)) != EOF) putchar(c);
+            while ((c = fgetc(file)) != EOF) 
+                putchar(c);
         }
     }
 
@@ -76,7 +82,7 @@ void seek(char *argv[]) {
                 return;
             }
             if (!flags[0] && !flags[1] && !flags[2]) {
-                fprintf(stderr, "reveal: invalid option -- '%s'\n", argv[i]);
+                fprintf(stderr, "seek: invalid option -- '%s'\n", argv[i]);
                 return;
             }
         }
@@ -84,7 +90,10 @@ void seek(char *argv[]) {
         else directory = argv[i];
         i++;
     }
-
+    if (!search_term) {
+        fprintf(stderr, "seek: usage: seek [-dfe] search_term [directory]\n");
+        return;
+    }
     if (directory) 
         "%d\n", seekcmd(directory, search_term, flags[0], flags[1], flags[2])
         ? 0 
