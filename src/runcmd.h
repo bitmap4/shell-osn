@@ -4,8 +4,16 @@
 #include "commands.h"
 #include "panic.h"
 #include "fork1.h"
+#include "getcmd.h"
+#include "hop.h"
+#include "log.h"
+#include "reveal.h"
 #include <sys/wait.h>
+#include <stdlib.h>
+// #include <signal.h>
 
-void runcmd(struct cmd *cmd);
+extern char *prevdir;
+
+void runcmd(struct cmd *cmd, int is_main);
 
 #endif // RUNCMD_H

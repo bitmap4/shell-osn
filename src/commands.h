@@ -31,7 +31,8 @@ struct listcmd {
 
 struct backcmd {
     int type;
-    struct cmd *cmd;
+    struct cmd *left;
+    struct cmd *right;
 };
 
 struct execcmd {

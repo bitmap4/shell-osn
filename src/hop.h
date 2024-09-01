@@ -6,7 +6,8 @@
 #include <unistd.h>
 #include <string.h>
 #include "tokens.h"
+#include "commands.h"
 
-void hop(char *ps, char *es, char *home);
+void hop(struct execcmd *ecmd, char *home, char *prevdir[]);
 
 #endif // HOP_H
