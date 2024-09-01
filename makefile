@@ -11,7 +11,6 @@ SRC = $(wildcard src/*.c)
 EXEC = yotsh
 
 # Build executable
-# no object files of cflags
 $(EXEC): $(SRC)
 	$(CC) -o $(EXEC) $(SRC)
 
