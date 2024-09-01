@@ -1,15 +1,15 @@
-reveal
-reveal .
-reveal
-reveal ..
-reveal
-reveal ..
-reveal
-reveal ..
-reveal -l
-reveal -lala
-reveal /mnt/c
+seek -e shell
+seek shell ..
+seek shell .
+seek shell
+seek notes
+seek notes ..
 pwd
-reveal -la /mnt/c/Users/shiv1/Downloads
-reveal -a /mnt/c/Users/shiv1/Downloads
-reveal -a /mnt/c/Users/shiv1/Documents
+seek notes
+seek notes ..
+seek shell
+seek shell ..
+seek shell
+seek shell ..
+seek notes ..
+seek -e shell
