@@ -115,7 +115,7 @@ while getcmd >= 0
 	wait
 exit
 ```
-### `runcmd`
+### `[[2023114009]]`
 `runcmd`: `*cmd` `->` `void`
 define variables for all types of command structs (one each<sup><i>why?</i></sup>)
 ~~log buffer if "log" not executing in tree~~ no, do it in main
