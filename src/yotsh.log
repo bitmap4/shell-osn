@@ -1,11 +1,3 @@
-seek -e shell
-seek shell ..
-seek shell .
-seek shell
-seek notes
-seek notes ..
-pwd
-seek notes
 seek notes ..
 seek shell
 seek shell ..
@@ -13,3 +5,11 @@ seek shell
 seek shell ..
 seek notes ..
 seek -e shell
+seek shell
+seek notes
+seek notes ..
+seek -de notes ..
+seek -e shell
+seek -e
+seek -e shell
+seek -ed notes ..
