@@ -22,6 +22,9 @@ void runcmd(struct cmd *cmd, int is_main) {
         case EXEC:
             struct execcmd *ecmd = (struct execcmd*)cmd;
             if(!ecmd->argv[0]) return;
+
+            time_t start = time(0);
+
             if (!strcmp(ecmd->argv[0], "hop")) {
                 if (is_main) hop(ecmd, home, &prevdir);
                 else panic("hop failed: tried to hop in forked process");
@@ -44,10 +47,27 @@ void runcmd(struct cmd *cmd, int is_main) {
                 fprintf(stderr, "%s: command not found\n", ecmd->argv[0]);
             }
             wait(0);
-        case REDIR:
-        case PIPE:
-            // TODO
+
+            time_t end = time(0);
+            int time = end - start;
+            if (is_main && time > 2) sprintf(prevcmd, " %s : %ds", ecmd->argv[0], time);
+            else *prevcmd = 0;
             break;
+        case REDIR:
+            struct redircmd *rcmd = (struct redircmd*)cmd;
+            int fd = open(rcmd->file, rcmd->mode, 0644);
+            if (fd < 0) {
+                fprintf(stderr, "open %s failed\n", rcmd->file);
+                exit(1);
+            }
+            if (dup2(fd, rcmd->fd) < 0) {
+                fprintf(stderr, "dup2 failed\n");
+                exit(1);
+            }
+            close(fd);
+            runcmd(rcmd->cmd, 1);
+            break;
+        case PIPE:
         case LIST:
             struct listcmd *lcmd = (struct listcmd*)cmd;
             if (fork1() == 0) 

@@ -27,7 +27,7 @@ int getcmd(char *buf, int n) {
         free(temp);
     }
 
-    sprintf(prompt, "<\033[01;32m%s@%s\033[00m:\033[01;34m%s\033[00m> ", username, sysInfo.nodename, cwd);
+    sprintf(prompt, "<\033[01;32m%s@%s\033[00m:\033[01;34m%s\033[00m%s> ", username, sysInfo.nodename, cwd, prevcmd);
     fprintf(stdout, "%s", prompt);
 
     memset(buf, 0, n);

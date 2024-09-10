@@ -10,6 +10,7 @@
 
 extern char home[2048];
 extern char prompt[4096];
+extern char prevcmd[512];
 
 int getcmd(char *buf, int n);
 

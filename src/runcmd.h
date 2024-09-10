@@ -12,6 +12,7 @@
 #include "seek.h"
 #include <sys/wait.h>
 #include <stdlib.h>
+#include <time.h>
 // #include <signal.h>
 
 extern char *prevdir;

@@ -11,30 +11,24 @@
 #include "log.h"        // log
 
 char *prevdir;
+char prevcmd[512];
 
 int main(){
     char buf[4096];
+    prevcmd[0] = 0;
     getcwd(home, sizeof(home));
     prevdir = malloc(4096);
     strcpy(prevdir, "~");
 
     while (getcmd(buf, sizeof(buf)) != -1) {
-        // TODO: log
-
-        buf[strlen(buf)-1] = 0; // chop \n
+        buf[strlen(buf)-1] = 0;
         char *ps = buf;
         char *es = ps + strlen(ps);
 
         write_log(buf);
 
-        // if (peek(&ps, es, "h") && ps[1] == 'o' && ps[2] == 'p') {
-        //     hop(ps+3, es, home, &prevdir);
-        // }
-        // else if (fork1() == 0) runcmd(parsecmd(ps));
         peek(&ps, es, "");
         runcmd(parsecmd(ps), 1);
-
-        // wait(0);
     }
 
     return 0;
