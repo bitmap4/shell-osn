@@ -82,14 +82,8 @@ void runcmd(struct cmd *cmd, int is_main) {
         case REDIR:
             struct redircmd *rcmd = (struct redircmd*)cmd;
             int fd = open(rcmd->file, rcmd->mode, 0644);
-            if (fd < 0) {
-                fprintf(stderr, "open %s failed\n", rcmd->file);
-                exit(1);
-            }
-            if (dup2(fd, rcmd->fd) < 0) {
-                fprintf(stderr, "dup2 failed\n");
-                exit(1);
-            }
+            if (fd < 0) panic("No such input file found!");
+            if (dup2(fd, rcmd->fd) < 0) panic("dup2");
             close(fd);
             runcmd(rcmd->cmd, is_main);
             if (dup2(saved_stdin, 0) < 0) panic("dup2");
