@@ -94,21 +94,26 @@ void runcmd(struct cmd *cmd, int is_main) {
             break;
         case PIPE:
             struct pipecmd *pcmd = (struct pipecmd*)cmd;
-            int p[2];
+            int p[2], left_success=0;
             if (pipe(p) < 0) panic("pipe");
             if (fork1() == 0) {
                 // Redirect stdout to the write end of the pipe
                 dup2(p[1], 1);
                 close(p[0]);  // Close unused read end
                 close(p[1]);  // Close write end after redirection
+                if (!pcmd->left) panic("Invalid use of pipe");
+                if (pcmd->left->type == EXEC && !((struct execcmd *)pcmd->left)->argv[0]) panic("Invalid use of pipe");
+                left_success = 1;
                 runcmd(pcmd->left, is_main);
                 exit(0);
             }
-            if (fork1() == 0) {
+            if (left_success && fork1() == 0) {
                 // Redirect stdin to the read end of the pipe
                 dup2(p[0], 0);
                 close(p[0]);  // Close read end after redirection
                 close(p[1]);  // Close unused write end
+                if (!pcmd->right) panic("Invalid use of pipe");
+                if (pcmd->right->type == EXEC && !((struct execcmd *)pcmd->right)->argv[0]) panic("Invalid use of pipe");
                 runcmd(pcmd->right, is_main);
                 exit(0);
             }
