@@ -1,20 +1,46 @@
 #include "runcmd.h"
 
+struct job {
+    pid_t pid;
+    int job_id;
+    char status[20];
+    char cmd[128];
+};
+struct job jobs[128];
 int job_number = 1;
 
-// void sigchld_handler(int sig) {
-//     int status;
-//     pid_t pid;
-//     while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
-//         printf("[%d] Done %d\n", job_number++, pid);
-//     }
-// }
+void sigchld_handler(int sig) {
+    int status;
+    pid_t pid;
+    // print "process_name ended normally/abruptly (pid)""
+    while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
+        // get process name from pid
+        char proc_path[2048];
+        sprintf(proc_path, "/proc/%d/comm", pid);
+        FILE *process = fopen(proc_path, "r");
+        if (process) {
+            char proc_name[2048];
+            fgets(proc_name, sizeof(proc_name), process);
+            proc_name[strlen(proc_name)-1] = 0;
+            fclose(process);
+            if (WIFEXITED(status)) {
+                printf("%s ended normally (%d)\n", proc_name, pid);
+            } else {
+                printf("%s ended abruptly (%d)\n", proc_name, pid);
+            }
+        }
+    }
+}
 
 void runcmd(struct cmd *cmd, int is_main) {
     if (cmd == 0) {
         if (is_main) return;
         exit(0);
     }
+
+    int saved_stdin = dup(0);
+    int saved_stdout = dup(1);
+
     switch (cmd->type) {
         default:
             panic("runcmd");
@@ -65,9 +91,35 @@ void runcmd(struct cmd *cmd, int is_main) {
                 exit(1);
             }
             close(fd);
-            runcmd(rcmd->cmd, 1);
+            runcmd(rcmd->cmd, is_main);
+            if (dup2(saved_stdin, 0) < 0) panic("dup2");
+            if (dup2(saved_stdout, 1) < 0) panic("dup2");
             break;
         case PIPE:
+            struct pipecmd *pcmd = (struct pipecmd*)cmd;
+            int p[2];
+            if (pipe(p) < 0) panic("pipe");
+            if (fork1() == 0) {
+                // Redirect stdout to the write end of the pipe
+                dup2(p[1], 1);
+                close(p[0]);  // Close unused read end
+                close(p[1]);  // Close write end after redirection
+                runcmd(pcmd->left, is_main);
+                exit(0);
+            }
+            if (fork1() == 0) {
+                // Redirect stdin to the read end of the pipe
+                dup2(p[0], 0);
+                close(p[0]);  // Close read end after redirection
+                close(p[1]);  // Close unused write end
+                runcmd(pcmd->right, is_main);
+                exit(0);
+            }
+            close(p[0]);
+            close(p[1]);
+            wait(0);
+            wait(0);
+            break;
         case LIST:
             struct listcmd *lcmd = (struct listcmd*)cmd;
             if (fork1() == 0) 
@@ -78,7 +130,10 @@ void runcmd(struct cmd *cmd, int is_main) {
         case BACK:
             struct backcmd *bcmd = (struct backcmd*)cmd;
             int pid;
-            if ((pid = fork1()) == 0) runcmd(bcmd->left, 0);
+            if ((pid = fork1()) == 0) {
+                runcmd(bcmd->left, 0);
+                exit(0);
+            }
             printf("[%d] %d\n", job_number++, pid);
             runcmd(bcmd->right, 1);
             break;

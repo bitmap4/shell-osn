@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
+#include <fcntl.h>
 #include "panic.h"
 #include "tokens.h"
 
@@ -41,11 +42,19 @@ struct execcmd {
     char *eargv[4096];
 };
 
+/*
+    * `type:int`        REDIR
+    * `cmd:struct cmd*` command to run
+    * `file:char*`       starting pointer to filename
+    * `efile:char*`      ending pointer to filename
+    * `mode:int`        mode to open file
+    * `fd:int`          file descriptor
+*/
 struct redircmd {
     int type;
     struct cmd *cmd;
-    char file[4096];
-    char efile[4096];
+    char* file;
+    char* efile;
     int mode;
     int fd;
 };

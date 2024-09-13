@@ -17,6 +17,7 @@
 
 extern char *prevdir;
 
+void sigchld_handler(int sig);
 void runcmd(struct cmd *cmd, int is_main);
 
 #endif // RUNCMD_H

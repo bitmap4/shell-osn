@@ -2,6 +2,7 @@
 #include <unistd.h>
 // #include <sys/wait.h>
 #include <string.h>
+#include <signal.h>
 #include "commands.h"   // tree building stuff      done
 #include "getcmd.h"     // getcmd                   done
 #include "runcmd.h"     // runcmd                   done
@@ -19,6 +20,8 @@ int main(){
     getcwd(home, sizeof(home));
     prevdir = malloc(4096);
     strcpy(prevdir, "~");
+
+    if (signal(SIGCHLD, sigchld_handler) == SIG_ERR) panic("signal");
 
     while (getcmd(buf, sizeof(buf)) != -1) {
         buf[strlen(buf)-1] = 0;
