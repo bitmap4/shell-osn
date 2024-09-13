@@ -138,7 +138,6 @@ struct cmd* redircmd(struct cmd *subcmd, char *file, char *efile, int mode, int 
     memset(cmd, 0, sizeof(*cmd));
     cmd->type = REDIR;
     cmd->cmd = subcmd;
-    if (efile - file >= sizeof(cmd->file)) panic("redir filename too long");
     cmd->file = file;
     cmd->efile = efile;
     cmd->mode = mode;
