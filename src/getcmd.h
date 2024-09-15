@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <sys/utsname.h>
 #include <pwd.h>
+#include <readline/readline.h>
+#include <readline/history.h>
 
 extern char home[2048];
 extern char prompt[4096];

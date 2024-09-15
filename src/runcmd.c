@@ -1,37 +1,5 @@
 #include "runcmd.h"
 
-struct job {
-    pid_t pid;
-    int job_id;
-    char status[20];
-    char cmd[128];
-};
-struct job jobs[128];
-int job_number = 1;
-
-void sigchld_handler(int sig) {
-    int status;
-    pid_t pid;
-    // print "process_name ended normally/abruptly (pid)""
-    while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
-        // get process name from pid
-        char proc_path[2048];
-        sprintf(proc_path, "/proc/%d/comm", pid);
-        FILE *process = fopen(proc_path, "r");
-        if (process) {
-            char proc_name[2048];
-            fgets(proc_name, sizeof(proc_name), process);
-            proc_name[strlen(proc_name)-1] = 0;
-            fclose(process);
-            if (WIFEXITED(status)) {
-                printf("%s ended normally (%d)\n", proc_name, pid);
-            } else {
-                printf("%s ended abruptly (%d)\n", proc_name, pid);
-            }
-        }
-    }
-}
-
 void runcmd(struct cmd *cmd, int is_main) {
     if (cmd == 0) {
         if (is_main) return;
@@ -40,6 +8,7 @@ void runcmd(struct cmd *cmd, int is_main) {
 
     int saved_stdin = dup(0);
     int saved_stdout = dup(1);
+    int pid;
 
     switch (cmd->type) {
         default:
@@ -51,7 +20,8 @@ void runcmd(struct cmd *cmd, int is_main) {
 
             time_t start = time(0);
 
-            if (!strcmp(ecmd->argv[0], "hop")) {
+            if (ecmd->argv[0] == NULL) break;
+            else if (!strcmp(ecmd->argv[0], "hop")) {
                 if (is_main) hop(ecmd, home, &prevdir);
                 else panic("hop failed: tried to hop in forked process");
             }
@@ -67,12 +37,52 @@ void runcmd(struct cmd *cmd, int is_main) {
             else if (!strcmp(ecmd->argv[0], "seek")) {
                 seek(ecmd->argv);
             }
-            else if (fork1() == 0) {
-                if (ecmd->argv[0] == NULL) exit(0);
+            else if (!strcmp(ecmd->argv[0], "activities")) {
+                activities();
+            }
+            else if (!strcmp(ecmd->argv[0], "ping")) {
+                ping(ecmd->argv);
+            }
+            else if (!strcmp(ecmd->argv[0], "neonate")) {
+                neonate(ecmd->argv);
+            }
+            else if (!strcmp(ecmd->argv[0], "iMan")) {
+                iman(ecmd->argv);
+            }
+            else if (!strcmp(ecmd->argv[0], "fg")) {
+                fg(ecmd->argv);
+            }
+            else if (!strcmp(ecmd->argv[0], "bg")) {
+                bg(ecmd->argv);
+            }
+            else if (!strcmp(ecmd->argv[0], "exit")) {
+                for (int i = 0; i < MAX_JOBS; i++) {
+                    if (jobs[i].pid) {
+                        kill(jobs[i].pid, SIGKILL);
+                        memset(&jobs[i], 0, sizeof(struct job));
+                    }
+                }
+                if (ecmd->argv[1]) exit(atoi(ecmd->argv[1]));
+                else exit(0);
+            }
+            else if ((foreground_pid = fork1()) == 0) {
+                if (!is_main) {
+                    setsid();
+                    fclose(stdin);
+                    fclose(stdout);
+                    fclose(stderr);
+                }
+                signal(SIGINT, SIG_DFL);
+                signal(SIGTSTP, SIG_DFL);
+                // setpgid(pid, pid);
+                // tcsetpgrp(STDIN_FILENO, pid);
                 execvp(ecmd->argv[0], ecmd->argv);
                 fprintf(stderr, "%s: command not found\n", ecmd->argv[0]);
-            }
-            wait(0);
+                exit(0);
+            } else if (foreground_pid < 0) panic("fork1");
+            else wait(0);
+            // tcsetpgrp(STDIN_FILENO, shell_pgid);
+            foreground_pid = 0;
 
             time_t end = time(0);
             int time = end - start;
@@ -94,26 +104,32 @@ void runcmd(struct cmd *cmd, int is_main) {
             break;
         case PIPE:
             struct pipecmd *pcmd = (struct pipecmd*)cmd;
-            int p[2], left_success=0;
+            int p[2];
+
+            if (!pcmd->left || !pcmd->right) panic("Invalid use of pipe");
+            if (pcmd->left->type == EXEC && !((struct execcmd *)pcmd->left)->argv[0]) {
+                fprintf(stderr, "Invalid use of pipe\n");
+                break;
+            }
+            if (pcmd->right->type == EXEC && !((struct execcmd *)pcmd->right)->argv[0]) {
+                fprintf(stderr, "Invalid use of pipe\n");
+                break;
+            }
+
             if (pipe(p) < 0) panic("pipe");
             if (fork1() == 0) {
                 // Redirect stdout to the write end of the pipe
                 dup2(p[1], 1);
                 close(p[0]);  // Close unused read end
                 close(p[1]);  // Close write end after redirection
-                if (!pcmd->left) panic("Invalid use of pipe");
-                if (pcmd->left->type == EXEC && !((struct execcmd *)pcmd->left)->argv[0]) panic("Invalid use of pipe");
-                left_success = 1;
                 runcmd(pcmd->left, is_main);
                 exit(0);
             }
-            if (left_success && fork1() == 0) {
+            if (fork1() == 0) {
                 // Redirect stdin to the read end of the pipe
                 dup2(p[0], 0);
                 close(p[0]);  // Close read end after redirection
                 close(p[1]);  // Close unused write end
-                if (!pcmd->right) panic("Invalid use of pipe");
-                if (pcmd->right->type == EXEC && !((struct execcmd *)pcmd->right)->argv[0]) panic("Invalid use of pipe");
                 runcmd(pcmd->right, is_main);
                 exit(0);
             }
@@ -131,12 +147,15 @@ void runcmd(struct cmd *cmd, int is_main) {
             break;
         case BACK:
             struct backcmd *bcmd = (struct backcmd*)cmd;
-            int pid;
             if ((pid = fork1()) == 0) {
                 runcmd(bcmd->left, 0);
                 exit(0);
+            } else if (pid < 0) panic("fork1");
+            else {
+                struct execcmd *ecmd = (struct execcmd*)bcmd->left;
+                int new_job_num = add_job(pid, (ecmd->type==EXEC ? ecmd->argv[0] : "")); //! only adds jobs for executables
+                printf("[%d] %d\t%s\n", new_job_num, pid, jobs[new_job_num-1].cmd);
             }
-            printf("[%d] %d\n", job_number++, pid);
             runcmd(bcmd->right, 1);
             break;
     }

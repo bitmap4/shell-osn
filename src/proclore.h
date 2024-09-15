@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include "getcmd.h"
 
 void proclore(char *argv[]);
 

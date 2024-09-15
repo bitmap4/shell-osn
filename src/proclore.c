@@ -43,6 +43,13 @@ void proclorecmd(pid_t pid) {
     ssize_t len = readlink(path, buffer, sizeof(buffer) - 1);
     if (len != -1) {
         buffer[len] = '\0';
+        if (strstr(buffer, home) == buffer) {
+            char *temp = (char *)malloc(2048);
+            strcpy(temp, "~");
+            strcat(temp, buffer + strlen(home));
+            strcpy(buffer, temp);
+            free(temp);
+        }
         printf("Executable Path: %s\n", buffer);
     } else {
         perror("Error reading executable path");

@@ -14,10 +14,7 @@ int getcmd(char *buf, int n) {
 
     char cwd[2048];
     getcwd(cwd, 2048);
-    if (cwd == NULL) {
-        perror("getcwd");
-        return -1;
-    }
+
     // replace home with ~ in cwd
     if (strstr(cwd, home) == cwd) {
         char *temp = (char *)malloc(2048);
@@ -28,10 +25,15 @@ int getcmd(char *buf, int n) {
     }
 
     sprintf(prompt, "<\033[01;32m%s@%s\033[00m:\033[01;34m%s\033[00m%s> ", username, sysInfo.nodename, cwd, prevcmd);
-    fprintf(stdout, "%s", prompt);
+    // fprintf(stdout, "%s", prompt);
 
     memset(buf, 0, n);
-    if (fgets(buf, n, stdin) == 0) return -1;
+    // if (fgets(buf, n, stdin) == 0) return -1;
+    char *line = readline(prompt);
+    if (line == NULL) return -1;
+    if (strlen(line) > 0) add_history(line);
+    strncpy(buf, line, n);
+    free(line);
 
     return 0;
 }

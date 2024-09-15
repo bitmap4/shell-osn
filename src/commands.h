@@ -59,6 +59,9 @@ struct redircmd {
     int fd;
 };
 
+
+extern char *aliases[1024][2];
+
 struct cmd *parsecmd(char *buf);
 
 #endif // COMMANDS_H

@@ -115,7 +115,7 @@ while getcmd >= 0
 	wait
 exit
 ```
-### `[[2023114009]]`
+### `runcmd`
 `runcmd`: `*cmd` `->` `void`
 define variables for all types of command structs (one each<sup><i>why?</i></sup>)
 ~~log buffer if "log" not executing in tree~~ no, do it in main
@@ -203,6 +203,7 @@ s++ while s<es and s is a whitespace
 *ps <- s
 return ret
 ```
+![[Pasted image 20240913021427.png]]
 ### `peek`
 :`**ps`, `*es`, `*toks` `->` `bool`
 works kinda like gettoken

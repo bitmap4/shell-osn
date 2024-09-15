@@ -38,10 +38,10 @@ struct cmd *parsecmd(char *buf) {
     char *es = buf + strlen(buf);
     struct cmd *cmd = parseline(&buf, es);
     peek(&buf, es, "");
-    if (buf != es) {
-        fprintf(stderr, "leftovers: %s\n", buf);
-        panic("syntax");
-    }
+    // if (buf != es) {
+    //     fprintf(stderr, "leftovers: %s\n", buf);
+    //     panic("syntax");
+    // }
     nullterminate(cmd);
     return cmd;
 }
@@ -108,7 +108,21 @@ struct cmd *parseexec(char **ps, char *es) {
     if (peek(ps, es, "(")) return parseblock(ps, es);
     ret = parseredirs(ret, ps, es);
 
-    while(!peek(ps, es, "&;|)")){     // TODO: add support for pipes and blocks
+    for (int i=0; aliases[i][0] != NULL; i++) {
+        if (strstr(*ps, aliases[i][0]) == *ps) {
+            // concatenate the alias command with the rest of the command
+            char *new_cmd = malloc(4096);
+            strcpy(new_cmd, aliases[i][1]);
+            strcat(new_cmd, *ps + strlen(*ps));
+            new_cmd[strlen(new_cmd)] = 0;
+            strcpy(*ps, new_cmd);
+            es = *ps + strlen(*ps);
+            free(new_cmd);
+            break;
+        }
+    }
+
+    while(!peek(ps, es, "&;|)")){
         if ((tok=gettoken(ps, es, &q, &eq)) == 0) break;
         if (tok != 'a') {
             panic("syntax");

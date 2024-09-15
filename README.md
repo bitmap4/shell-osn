@@ -11,6 +11,8 @@ I also found some really nice resources that I wish i had found earlier. If I ev
 - [GNU C Library: Implementing a Shell](https://www.gnu.org/software/libc/manual/html_mono/libc.html#Implementing-a-Shell)
 - [Lexical Analysis](https://www.cs.purdue.edu/homes/grr/SystemsProgrammingBook/Book/Chapter5-WritingYourOwnShell.pdf)
 
+For anyone looking to build a shell, please don't use the xv6 shell for inspiration like I did. It's hard to add stuff on to it.
+
 ## Running the shell
 ```bash
 make run
@@ -19,4 +21,9 @@ make run
 ## Debugging
 ```bash
 make debug
+```
+
+## Installing
+```bash
+make install
 ```
