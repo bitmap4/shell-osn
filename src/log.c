@@ -2,17 +2,19 @@
 
 #define MAX_COMMANDS 15
 #define MAX_COMMAND_LENGTH 4096
-#define LOG_FILE "yotsh.log"
+
+char LOG_FILE[] = "/yotsh.log";
+char LOG_FILE_PATH[2048] = "";
 
 int write_log(char *buf) {
-    int fd = open(LOG_FILE, O_RDWR | O_CREAT, 0644);
+    int fd = open(LOG_FILE_PATH, O_RDWR | O_CREAT, 0644);
     if (fd == -1) {
         fprintf(stderr, "Error opening log file\n");
         return -1;
     }
     close(fd);
 
-    FILE *f = fopen(LOG_FILE, "r");
+    FILE *f = fopen(LOG_FILE_PATH, "r");
     if (f == NULL) {
         fprintf(stderr, "Error opening log file\n");
         return -2;
@@ -36,7 +38,7 @@ int write_log(char *buf) {
 
     strcpy(commands[i], buf);
 
-    f = fopen(LOG_FILE, "w");
+    f = fopen(LOG_FILE_PATH, "w");
     if (f == NULL) {
         fprintf(stderr, "Error opening log file\n");
         return -3;
@@ -52,7 +54,7 @@ int write_log(char *buf) {
 void logcmd(char **argv) {
     // if no arguments, print log
     if (argv[1] == NULL) {
-        FILE *f = fopen(LOG_FILE, "r");
+        FILE *f = fopen(LOG_FILE_PATH, "r");
         if (f == NULL) {
             fprintf(stderr, "Error opening log file\n");
             return;
@@ -72,7 +74,7 @@ void logcmd(char **argv) {
             return;
         }
         int i = atoi(argv[2]);
-        FILE *f = fopen(LOG_FILE, "r");
+        FILE *f = fopen(LOG_FILE_PATH, "r");
         if (f == NULL) {
             fprintf(stderr, "Error opening log file\n");
             return;
@@ -94,7 +96,7 @@ void logcmd(char **argv) {
 
     // if argument is purge, delete log file
     if (strcmp(argv[1], "purge") == 0) {
-        remove(LOG_FILE);
+        remove(LOG_FILE_PATH);
         return;
     }
 }

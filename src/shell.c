@@ -28,6 +28,9 @@ int main(){
     prevdir = malloc(4096);
     strcpy(prevdir, "~");
 
+    strcat(LOG_FILE_PATH, home);
+    strcat(LOG_FILE_PATH, LOG_FILE);
+
     struct termios t;
     tcgetattr(STDIN_FILENO, &t);
     t.c_cc[VSUSP] = _POSIX_VDISABLE; // Disable the suspend signal (Ctrl+Z)
