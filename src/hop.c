@@ -25,8 +25,8 @@ void hop(struct execcmd *ecmd, char *home, char *prevdir[]) {
         }
         if (chdir(ecmd->argv[i]) < 0) {                // hop
             fprintf(stderr, "cannot hop to %s\n", ecmd->argv[i]);
-            free(tempdir);
-            exit(1);
+            // free(tempdir);
+            // exit(1);
         }
         i++;
     }
