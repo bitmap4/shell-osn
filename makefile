@@ -4,12 +4,11 @@ EXEC = yotsh
 CFLAGS = -lreadline -lcurl
 DBGFLAGS = -g -O0 -Wall -Wextra
 
-# Build executable
 $(EXEC): $(SRC)
 	$(CC) -o $(EXEC) $(SRC) $(CFLAGS)
 
 clean:
-	rm -f $(OBJ) $(EXEC)
+	rm -f $(OBJ) $(EXEC) yotsh.log
 
 run: $(EXEC)
 	./$(EXEC)
