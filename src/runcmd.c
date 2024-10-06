@@ -1,5 +1,8 @@
 #include "runcmd.h"
 
+char *CMD_NAMES[] = {"hop", "log", "reveal", "proclore", "seek", "activities", "ping", "neonate", "iMan", "fg", "bg", "exit"};
+void *CMD_FUNCS[] = {hop, logcmd, reveal, proclore, seek, activities, ping, neonate, iman, fg, bg, exit1};
+
 void runcmd(struct cmd *cmd) {
     if (cmd == 0) {
         if (is_main) return;
@@ -9,7 +12,7 @@ void runcmd(struct cmd *cmd) {
     int saved_stdin = dup(0);
     int saved_stdout = dup(1);
     int pid;
-    int temp_is_main;
+    int builtin_found = 0;
 
     switch (cmd->type) {
         default:
@@ -22,50 +25,13 @@ void runcmd(struct cmd *cmd) {
             time_t start = time(0);
 
             if (ecmd->argv[0] == NULL) break;
-            else if (!strcmp(ecmd->argv[0], "hop")) {
-                if (is_main) hop(ecmd, home, &prevdir);
-                else panic("hop failed: tried to hop in forked process");
-            }
-            else if (!strcmp(ecmd->argv[0], "log")) {
-                logcmd(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "reveal")) {
-                reveal(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "proclore")) {
-                proclore(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "seek")) {
-                seek(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "activities")) {
-                activities();
-            }
-            else if (!strcmp(ecmd->argv[0], "ping")) {
-                ping(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "neonate")) {
-                neonate(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "iMan")) {
-                iman(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "fg")) {
-                fg(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "bg")) {
-                bg(ecmd->argv);
-            }
-            else if (!strcmp(ecmd->argv[0], "exit")) {
-                for (int i = 0; i < MAX_JOBS; i++) {
-                    if (jobs[i].pid) {
-                        kill(jobs[i].pid, SIGKILL);
-                        memset(&jobs[i], 0, sizeof(struct job));
-                    }
+            for (int i = 0; i<=12; i++) {
+                if (!strcmp(ecmd->argv[0], CMD_NAMES[i])) {
+                    builtin_found = 1;
+                    ((void (*)(char *[]))CMD_FUNCS[i])(ecmd->argv);
                 }
-                if (ecmd->argv[1]) exit(atoi(ecmd->argv[1]));
-                else exit(0);
             }
+            if (builtin_found) 0;
             else if ((foreground_pid = fork1()) == 0) {
                 if (!is_main) {
                     setsid();

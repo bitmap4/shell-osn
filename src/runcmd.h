@@ -16,6 +16,7 @@
 #include "fgbg.h"
 #include "neonate.h"
 #include "iman.h"
+#include "exit1.h"
 #include <sys/wait.h>
 #include <stdlib.h>
 #include <time.h>

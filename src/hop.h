@@ -7,7 +7,10 @@
 #include <string.h>
 #include "tokens.h"
 #include "commands.h"
+#include "fork1.h"
+#include "getcmd.h"
+#include "runcmd.h"
 
-void hop(struct execcmd *ecmd, char *home, char *prevdir[]);
+void hop(char *argv[]);
 
 #endif // HOP_H

@@ -98,8 +98,11 @@ void seek(char *argv[]) {
         return;
     }
     if (directory) 
-        "%d\n", seekcmd(directory, search_term, flags[0], flags[1], flags[2])
+        seekcmd(directory, search_term, flags[0], flags[1], flags[2])
         ? 0 
         : fprintf(stdout, "seek: no files or directories found\n");
-    else seekcmd(".", search_term, flags[0], flags[1], flags[2]) ? 0 : fprintf(stdout, "seek: no files or directories found\n");
+    else 
+        seekcmd(".", search_term, flags[0], flags[1], flags[2]) 
+        ? 0 
+        : fprintf(stdout, "seek: no files or directories found\n");
 }
