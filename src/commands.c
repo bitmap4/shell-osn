@@ -59,7 +59,7 @@ struct cmd *parseline(char **ps, char *es) {
     struct cmd *cmd = parsepipe(ps, es);
     if (peek(ps, es, "&")) {
         gettoken(ps, es, 0, 0);
-        cmd = backcmd(cmd, parseline(ps, es));;
+        cmd = backcmd(cmd, parseline(ps, es));
     }
     if (peek(ps, es, ";")) {
         gettoken(ps, es, 0, 0);
