@@ -26,6 +26,6 @@ extern char *prevdir;
 extern int foreground_pid;
 extern jmp_buf env;
 
-void runcmd(struct cmd *cmd, int is_main);
+void runcmd(struct cmd *cmd);
 
 #endif // RUNCMD_H

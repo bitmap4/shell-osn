@@ -52,7 +52,10 @@ int seekcmd(const char *directory, const char *search_term, int d, int f, int e)
         if (e_info == FTS_D) {
             char *buf = malloc(4096);
             sprintf(buf, "hop %s", e_path);
-            runcmd(parsecmd(buf), 1);
+            int temp_is_main = is_main;
+            is_main = 1;
+            runcmd(parsecmd(buf));
+            is_main = temp_is_main;
         }
         else {
             FILE *file = fopen(e_path, "r");

@@ -17,6 +17,7 @@ char *prevdir;
 char prevcmd[512];
 struct job jobs[MAX_JOBS];
 int foreground_pid;
+int is_main = 1;
 jmp_buf env;
 char *aliases[1024][2];
 
@@ -54,7 +55,7 @@ int main(){
         write_log(buf);
 
         peek(&ps, es, "");
-        runcmd(parsecmd(ps), 1);
+        runcmd(parsecmd(ps));
     }
 
     for (int i = 0; i < MAX_JOBS; i++) {

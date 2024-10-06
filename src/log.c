@@ -84,7 +84,7 @@ void logcmd(char **argv) {
         while (fgets(buf, MAX_COMMAND_LENGTH, f) != NULL) {
             if (total - j == i) {
                 fclose(f);
-                runcmd(parsecmd(buf), 1);
+                runcmd(parsecmd(buf));
                 return;
             }
             j++;

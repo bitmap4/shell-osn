@@ -1,6 +1,6 @@
 #include "runcmd.h"
 
-void runcmd(struct cmd *cmd, int is_main) {
+void runcmd(struct cmd *cmd) {
     if (cmd == 0) {
         if (is_main) return;
         exit(0);
@@ -9,6 +9,7 @@ void runcmd(struct cmd *cmd, int is_main) {
     int saved_stdin = dup(0);
     int saved_stdout = dup(1);
     int pid;
+    int temp_is_main;
 
     switch (cmd->type) {
         default:
@@ -68,9 +69,9 @@ void runcmd(struct cmd *cmd, int is_main) {
             else if ((foreground_pid = fork1()) == 0) {
                 if (!is_main) {
                     setsid();
-                    fclose(stdin);
-                    fclose(stdout);
-                    fclose(stderr);
+                    // fclose(stdin);
+                    // fclose(stdout);
+                    // fclose(stderr);
                 }
                 signal(SIGINT, SIG_DFL);
                 signal(SIGTSTP, SIG_DFL);
@@ -98,7 +99,7 @@ void runcmd(struct cmd *cmd, int is_main) {
             }
             if (dup2(fd, rcmd->fd) < 0) panic("dup2");
             close(fd);
-            runcmd(rcmd->cmd, is_main);
+            runcmd(rcmd->cmd);
             if (dup2(saved_stdin, 0) < 0) panic("dup2");
             if (dup2(saved_stdout, 1) < 0) panic("dup2");
             break;
@@ -122,7 +123,7 @@ void runcmd(struct cmd *cmd, int is_main) {
                 dup2(p[1], 1);
                 close(p[0]);  // Close unused read end
                 close(p[1]);  // Close write end after redirection
-                runcmd(pcmd->left, is_main);
+                runcmd(pcmd->left);
                 exit(0);
             }
             if (fork1() == 0) {
@@ -130,7 +131,7 @@ void runcmd(struct cmd *cmd, int is_main) {
                 dup2(p[0], 0);
                 close(p[0]);  // Close read end after redirection
                 close(p[1]);  // Close unused write end
-                runcmd(pcmd->right, is_main);
+                runcmd(pcmd->right);
                 exit(0);
             }
             close(p[0]);
@@ -140,15 +141,19 @@ void runcmd(struct cmd *cmd, int is_main) {
             break;
         case LIST:
             struct listcmd *lcmd = (struct listcmd*)cmd;
-            if (fork1() == 0) 
-                runcmd(lcmd->left, 0);
+            if (fork1() == 0) {
+                is_main = 0;
+                runcmd(lcmd->left);
+                exit(1);
+            }
             wait(0);
-            runcmd(lcmd->right, 1);
+            runcmd(lcmd->right);
             break;
         case BACK:
             struct backcmd *bcmd = (struct backcmd*)cmd;
             if ((pid = fork1()) == 0) {
-                runcmd(bcmd->left, 0);
+                is_main = 0;
+                runcmd(bcmd->left);
                 exit(0);
             } else if (pid < 0) panic("fork1");
             else {
@@ -156,7 +161,7 @@ void runcmd(struct cmd *cmd, int is_main) {
                 int new_job_num = add_job(pid, (ecmd->type==EXEC ? ecmd->argv[0] : "")); //! only adds jobs for executables
                 printf("[%d] %d\t%s\n", new_job_num, pid, jobs[new_job_num-1].cmd);
             }
-            runcmd(bcmd->right, 1);
+            runcmd(bcmd->right);
             break;
     }
     if (!is_main) exit(0);

@@ -4,6 +4,8 @@ char home[2048];
 char prompt[4096];
 
 int getcmd(char *buf, int n) {
+    if (!is_main) panic("duplicate shell ended\n");
+
     struct utsname sysInfo;
     if (uname(&sysInfo) == -1) {
         perror("uname");
