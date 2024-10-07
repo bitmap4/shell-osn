@@ -30,6 +30,7 @@ void read_rc(char *aliases[1024][2]) {
             aliases[n][0] = alias_name;
             aliases[n][1] = alias_cmd;
             aliases[n][1][strlen(alias_cmd)-1] = 0;
+            n++;
         } 
         // else if (strstr(buf, "function") == buf) {
         //     char *ps = buf + 8;

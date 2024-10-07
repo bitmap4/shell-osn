@@ -113,12 +113,11 @@ struct cmd *parseexec(char **ps, char *es) {
             // concatenate the alias command with the rest of the command
             char *new_cmd = malloc(4096);
             strcpy(new_cmd, aliases[i][1]);
-            strcat(new_cmd, *ps + strlen(*ps));
+            strcat(new_cmd, *ps + strlen(aliases[i][0]));
             new_cmd[strlen(new_cmd)] = 0;
             strcpy(*ps, new_cmd);
             es = *ps + strlen(*ps);
             free(new_cmd);
-            break;
         }
     }
 
