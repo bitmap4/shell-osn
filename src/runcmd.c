@@ -34,10 +34,8 @@ void runcmd(struct cmd *cmd) {
             if (builtin_found) 0;
             else if ((foreground_pid = fork1()) == 0) {
                 if (!is_main) {
-                    setsid();
-                    // fclose(stdin);
-                    // fclose(stdout);
-                    // fclose(stderr);
+                    setpgrp();
+                    setpgid(0,0);
                 }
                 signal(SIGINT, SIG_DFL);
                 signal(SIGTSTP, SIG_DFL);
@@ -47,9 +45,16 @@ void runcmd(struct cmd *cmd) {
                 fprintf(stderr, "%s: command not found\n", ecmd->argv[0]);
                 exit(0);
             } else if (foreground_pid < 0) panic("fork1");
-            else wait(0);
-            // tcsetpgrp(STDIN_FILENO, shell_pgid);
-            foreground_pid = 0;
+            else 
+            if (is_main) {
+                setpgid(foreground_pid, 0);
+                signal(SIGTTOU, SIG_IGN);
+                tcsetpgrp(STDIN_FILENO, foreground_pid);
+                waitpid(foreground_pid, 0, WUNTRACED);
+                tcsetpgrp(STDIN_FILENO, getpgrp());
+            } else {
+                waitpid(foreground_pid, 0, WUNTRACED);
+            }
 
             time_t end = time(0);
             int time = end - start;
